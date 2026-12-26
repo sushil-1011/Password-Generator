@@ -102,9 +102,3 @@ For sensitive accounts, longer passwords with multiple character types are recom
 - Option to exclude ambiguous characters.
 - Multiple password generation.
 - Additional interface themes.
-
-## Author
-
-Developed by Sushil Shrestha.
-
-GitHub: [sushil-1011](https://github.com/sushil-1011)
