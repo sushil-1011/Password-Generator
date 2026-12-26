@@ -1,52 +1,207 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Random Password Generator</title>
+    <title>Password Utility</title>
     <link rel="stylesheet" href="Style.css">
 </head>
+
 <body>
- <div class="container">
-    <h1>Generate a <br><span>Random Password</span></h1>
-    <div class="display">
-        <input type="text" id="password" placeholder="Password">
-        <img src="images/copy.png" onclick="copyPassword()">
+
+    <div class="window">
+
+        <header class="title-bar">
+            <h1>Password Utility</h1>
+            <span>v1.0</span>
+        </header>
+
+        <main class="workspace">
+
+            <aside class="settings">
+
+                <h2>Configuration</h2>
+
+                <div class="length-setting">
+
+                    <label for="length">Password Length</label>
+
+                    <select id="length">
+                        <option value="8">8</option>
+                        <option value="12" selected>12</option>
+                        <option value="16">16</option>
+                        <option value="24">24</option>
+                        <option value="32">32</option>
+                    </select>
+
+                </div>
+
+                <label class="option">
+                    <input type="checkbox" id="uppercase" checked>
+                    Uppercase Letters
+                </label>
+
+                <label class="option">
+                    <input type="checkbox" id="lowercase" checked>
+                    Lowercase Letters
+                </label>
+
+                <label class="option">
+                    <input type="checkbox" id="numbers" checked>
+                    Numbers
+                </label>
+
+                <label class="option">
+                    <input type="checkbox" id="symbols" checked>
+                    Special Characters
+                </label>
+
+            </aside>
+
+            <section class="result">
+
+                <h2>Generated Password</h2>
+
+                <input type="text"
+                    id="output"
+                    placeholder="------------"
+                    aria-label="Generated password"
+                    readonly>
+
+                <div class="controls">
+
+                    <button id="generate">Generate</button>
+
+                    <button id="copy">Copy</button>
+
+                    <button id="clear">Clear</button>
+
+                </div>
+
+                <p class="note">
+                    Your password is generated locally.
+                </p>
+
+            </section>
+
+        </main>
+
+        <footer id="status" aria-live="polite">
+            Status: Ready
+        </footer>
+
     </div>
-    <button onclick="createPassword()"><img src="images/generate.png">Generate Password</button>
-</div>
 
-<script>
+    <script>
 
-const passwordBox = document.getElementById("password");
-const length = 12;
+        const output = document.querySelector("#output");
+        const status = document.querySelector("#status");
 
-const upperCase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const lowerCase = "abcdefghijklmnopqrstuvwxyz";
-const number = "0123456789";
-const symbol = "!@#$%^&*()_+{}[]~<>?=-/";
+        const characters = {
+            uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            lowercase: "abcdefghijklmnopqrstuvwxyz",
+            numbers: "0123456789",
+            symbols: "!@#$%^&*_-+="
+        };
 
-const allChars = upperCase + lowerCase + number + symbol;
+        // Secure random number
+        function random(max) {
 
-function createPassword(){
-    let password = "";
-    password += upperCase[Math.floor(Math.random() * upperCase.length)];
-    password += lowerCase[Math.floor(Math.random() * lowerCase.length)];
-    password += number[Math.floor(Math.random() * number.length)];
-    password += symbol[Math.floor(Math.random() * symbol.length)];
+            const data = new Uint32Array(1);
+            const limit = 4294967296 - (4294967296 % max);
 
-    while(length > password.length){
-        password += allChars[Math.floor(Math.random() * allChars.length)];
-    }    
-    passwordBox.value = password;
+            do {
+                crypto.getRandomValues(data);
+            } while (data[0] >= limit);
 
-}
+            return data[0] % max;
+        }
 
-function copyPassword(){
-    passwordBox.select();
-    document.execCommand("copy");
-}
-</script>
+        // Generate password
+        document.querySelector("#generate").onclick = function () {
+
+            const size = Number(
+                document.querySelector("#length").value
+            );
+
+            let pool = "";
+            let password = [];
+
+            for (const type in characters) {
+
+                if (document.getElementById(type).checked) {
+
+                    const group = characters[type];
+
+                    pool += group;
+
+                    password.push(group[random(group.length)]);
+                }
+            }
+
+            if (pool === "") {
+
+                status.textContent =
+                    "Status: Select at least one character type.";
+
+                return;
+            }
+
+            while (password.length < size) {
+
+                password.push(pool[random(pool.length)]);
+            }
+
+            // Shuffle the characters
+            for (let i = password.length - 1; i > 0; i--) {
+
+                let j = random(i + 1);
+
+                [password[i], password[j]] =
+                    [password[j], password[i]];
+            }
+
+            output.value = password.join("");
+
+            status.textContent = "Status: Password generated.";
+        };
+
+        // Copy password
+        document.querySelector("#copy").onclick = async function () {
+
+            if (!output.value) {
+
+                status.textContent = "Status: No password to copy.";
+
+                return;
+            }
+
+            try {
+
+                await navigator.clipboard.writeText(output.value);
+
+                status.textContent = "Status: Password copied.";
+
+            } catch {
+
+                output.select();
+
+                status.textContent = "Status: Press Ctrl+C to copy.";
+            }
+        };
+
+        // Clear password
+        document.querySelector("#clear").onclick = function () {
+
+            output.value = "";
+
+            status.textContent = "Status: Ready";
+        };
+
+    </script>
 
 </body>
+
 </html>
