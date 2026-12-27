@@ -37,7 +37,10 @@ It allows users to generate random passwords based on their preferred length and
     |
     |-- index.html
     |-- Style.css
+    |-- favicon.svg
+    |-- sitemap.xml
     |-- README.md
+    
 
 ## Getting Started
 
