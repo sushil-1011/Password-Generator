@@ -105,3 +105,6 @@ For sensitive accounts, longer passwords with multiple character types are recom
 - Option to exclude ambiguous characters.
 - Multiple password generation.
 - Additional interface themes.
+
+## Next Update
+Soon
